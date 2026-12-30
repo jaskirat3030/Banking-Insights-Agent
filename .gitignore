@@ -25,7 +25,8 @@ datasets/
 
 # OS files
 .DS_Store
-Thumbs.db**/.env
+Thumbs.db
+**/.env
 **/openai_key.txt
 **/*.db
 **/run_output.txt
