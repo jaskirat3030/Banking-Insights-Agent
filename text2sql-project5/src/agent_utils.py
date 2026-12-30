@@ -140,7 +140,7 @@ def format_streaming_results_detailed(data_part: str, state: dict) -> bool:
             content = data.get('content', '')
             if content.strip().startswith('- Final Decision:'):
                 print(f"\n{'═' * 60}")
-                print("🏁 FINAL MEDICAL REVIEW DECISION")
+                print("🏁 FINAL BANKING INSIGHTS")
                 print(f"{'═' * 60}")
             print(content, end='', flush=True)
 
