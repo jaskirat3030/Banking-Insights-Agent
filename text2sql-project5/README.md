@@ -1,113 +1,148 @@
-# Text2SQL Database Insights Agent (LangGraph) - local version
+# Banking Insights Agent — Text-to-SQL with LangGraph
 
-This is a local Python version of the Google Colab notebook
-`src/updated_Week_3_Session_2_Project_5_Building_a_Database_Insights_Text2SQL_Agentic_AI_System_with_LangGraph.ipynb`.
-It builds a LangGraph agent that answers plain-English questions about the SQLite database
-`src/operations_insights.db` by writing and running SQL, then grades its answers on 3 test questions
-with an LLM judge. It is a command-line script, not a web app, so there is no port or host.
+A Python-based database insights agent that converts natural-language questions into SQL queries and generates answers using a LangGraph workflow.
 
-## What is in this folder
+## Overview
 
-| Path | What it is |
-|---|---|
-| `src/main.py` | All notebook code cells, in order, converted to a script |
-| `src/agent_utils.py` | Helper the notebook downloaded (pretty-prints agent steps) |
-| `src/operations_insights.db` | The SQLite database the notebook downloaded |
-| `src/skills/`, `src/skills.zip` | Database description ("skill") the agent uses as context |
-| `src/updated_..._Project_5_....ipynb` | Copy of the original notebook (the hardcoded API key was removed from this copy) |
-| `requirements.txt` | Python packages with pinned versions |
-| `.env.example` | Template of settings; copied to `.env` |
-| `openai_key.txt` | Separate file holding the OpenAI key (placeholder for now) |
-| `setup.sh` | Optional one-step setup (venv + install + create .env) |
-| `run_output.txt` | Terminal output of the test run |
+This project explores how AI agents can interact with relational databases to answer business-related questions.
 
-## Run it step by step
+Instead of writing SQL manually, users can ask questions in natural language. The agent interprets the request, generates SQL, executes the query, and presents the result.
 
-1. Go into the project folder (use the path where you saved it):
+## Features
 
+- Natural-language to SQL query generation
+- LangGraph-based agent workflow
+- SQLite database integration
+- Database schema awareness
+- Query execution and result handling
+- Domain-specific instructions through a database skill
+- Configurable model and database settings
+
+## Tech Stack
+
+- Python
+- LangChain
+- LangGraph
+- LangChain Community
+- SQLAlchemy
+- SQLite
+- OpenAI API
+
+## Project Structure
+
+```text
+text2sql-project5/
+│
+├── src/
+│   ├── main.py
+│   ├── agent_utils.py
+│   └── skills/
+│       └── operations-insights-db/
+│           └── SKILL.md
+│
+├── .env.example
+├── requirements.txt
+├── setup.sh
+└── README.md
 ```
-cd /workspace/shared/text2sql-project5
+
+## How It Works
+
+1. The user submits a question in natural language.
+2. The agent interprets the question and identifies the relevant database information.
+3. The language model generates an SQL query.
+4. The query is executed against the SQLite database.
+5. The agent uses the query results to generate a natural-language response.
+
+## Setup and Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/jaskirat3030/Banking-Insights-Agent.git
+cd Banking-Insights-Agent/text2sql-project5
 ```
 
-2. Create a virtual environment:
+### 2. Create a virtual environment
 
-```
-python3 -m venv venv
-```
-
-3. Activate it (macOS/Linux; on Windows use `venv\Scripts\activate`):
-
-```
-source venv/bin/activate
+```bash
+python -m venv .venv
 ```
 
-4. Install the dependencies:
+Activate it on Windows:
 
+```powershell
+.venv\Scripts\Activate.ps1
 ```
+
+### 3. Install dependencies
+
+```bash
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-5. Create your settings file from the template:
+### 4. Configure environment variables
 
+Copy the example environment file:
+
+```powershell
+Copy-Item .env.example .env
 ```
-cp .env.example .env
+
+Add your OpenAI API key to `.env`:
+
+```env
+OPENAI_API_KEY=your_api_key_here
+OPENAI_MODEL=gpt-4.1-mini
+OPENAI_TEMPERATURE=0
+DB_PATH=operations_insights.db
+SKILLS_DIR=./skills
+SKILL_NAME=operations-insights-db
 ```
 
-6. Put your real OpenAI API key in. Open `.env` and replace the placeholder on the `OPENAI_API_KEY=` line with your real key. Also open `openai_key.txt` and replace the placeholder line `sk-test-XXXX-replace-with-real-key` with your real key. The key in `.env` is used first; `openai_key.txt` is only used if `.env` has no key. Never share these files or commit them.
+Never upload your actual API key to GitHub.
 
-7. Start the app:
+### 5. Add the database
 
-```
+The SQLite database is not included in this repository.
+
+Place the required `operations_insights.db` file in the location expected by your `DB_PATH` configuration.
+
+### 6. Run the application
+
+```bash
 python src/main.py
 ```
 
-Optional shortcut instead of steps 2 to 5:
+## Configuration
 
-```
-bash setup.sh
-```
-
-## Expected output
-
-The script prints, in notebook order: the SQLite version and table list, sample rows from each table,
-the tool list, the skill list, then the agent's answers to the demo questions
-("Why did Finance miss SLA in Q1?", "Which department has the highest unresolved issues",
-"What open issues exist in procurement?", "Top 3 departments with the most audits?",
-"audit issues in Legal in 2024?"), and finally the evaluation suite:
-
-```
-STARTING EVALUATION SUITE - 3 Test Cases
-...
-EVALUATION COMPLETE
-```
-
-followed by a results table. A full run makes many OpenAI calls and takes a few minutes.
-See `run_output.txt` for what the test run with the placeholder key produced.
-
-## Settings (environment variables)
-
-All settings are read from `.env` (or from real environment variables, which take priority).
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `OPENAI_API_KEY` | `sk-test-XXXX-replace-with-real-key` (placeholder) | Your OpenAI API key. Required. |
-| `OPENAI_MODEL` | `gpt-4.1-mini` | Chat model for the SQL checker and the agent (notebook value). |
-| `OPENAI_TEMPERATURE` | `0` | Model temperature (notebook value). |
-| `DB_PATH` | `operations_insights.db` | SQLite database file, relative to `src/` or absolute. |
-| `SKILLS_DIR` | `./skills` | Folder with the database skill files, relative to `src/`. |
-| `SKILL_NAME` | `operations-insights-db` | Skill sub-folder describing this database. |
-
-Not used by this project, so not added: max tokens, API base URL, polling interval, log level, port and host.
-The notebook never sets them and it is not a server.
-
-## Common errors and fixes
-
-| Error | Fix |
+| Variable | Description |
 |---|---|
-| `openai.AuthenticationError: ... 401 ... Incorrect API key provided` | The key is missing, wrong, or still the `sk-test-` placeholder. Put your real key in `.env`. |
-| `OPENAI_API_KEY is not set.` | Run `cp .env.example .env` and add your key. |
-| `ModuleNotFoundError: No module named 'langchain...'` | Activate the venv (`source venv/bin/activate`) and run `pip install -r requirements.txt`. |
-| `FileNotFoundError: Database not found: ...` | Check `DB_PATH`; the file `src/operations_insights.db` must exist. |
-| `FileNotFoundError: Skill not found: ...` | Check `SKILLS_DIR` and `SKILL_NAME`; `src/skills/operations-insights-db/SKILL.md` must exist. |
-| `RateLimitError` or quota errors from OpenAI | Your OpenAI account has no credit or hit a limit; check billing on platform.openai.com. |
-| `python3: command not found` or venv errors | Install Python 3.10 or newer (the test used 3.13). |
+| `OPENAI_API_KEY` | OpenAI API key |
+| `OPENAI_MODEL` | Language model |
+| `OPENAI_TEMPERATURE` | Model temperature |
+| `DB_PATH` | SQLite database path |
+| `SKILLS_DIR` | Directory containing agent skills |
+| `SKILL_NAME` | Skill used by the agent |
+
+## Future Improvements
+
+- Support for additional database systems
+- Improved SQL validation and error handling
+- More advanced analytical queries
+- Interactive web interface
+- Query history and logging
+- Enhanced agent evaluation
+
+## Learning and Attribution
+
+This project is a local implementation and adaptation of a guided Text-to-SQL agent learning project. It is intended for educational purposes and further independent development.
+
+## Author
+
+**Jaskirat Singh**
+
+B.Tech — Artificial Intelligence and Machine Learning
+
+GitHub: [@jaskirat3030](https://github.com/jaskirat3030)
