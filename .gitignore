@@ -1,0 +1,32 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Local databases and data
+*.db
+*.sqlite
+*.sqlite3
+data/
+datasets/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db**/.env
+**/openai_key.txt
+**/*.db
+**/run_output.txt
+**/updated_Week_3_Session_2_Project_5_Building_a_Database_Insights_Text2SQL_Agentic_AI_System_with_LangGraph.ipynb
